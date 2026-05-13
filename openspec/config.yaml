@@ -1,0 +1,35 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+context: |
+  Domain: standalone AI model testing platform for New API-style gateways and multi-provider model APIs.
+  Backend target: Go, GORM, MySQL, Redis Asynq, slog/zap-compatible structured logging, OpenTelemetry, and object storage for large artifacts.
+  Frontend target: Vite, React, TypeScript, Ant Design, React Router, Jotai, axios, Vitest. UI should follow the compact internal-console style of /Users/gongchengtu/code/shuidiyu/navigator.
+  Core concerns: multiple base URLs, multiple API keys, encrypted secrets, model discovery, capability probing, sync/stream/async model tests, detailed result evidence, reports, exports, rate limits, retries, budget guardrails, and redaction.
+  API keys and sensitive payload fields must never be exposed in logs, traces, exports, or frontend responses.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+rules:
+  specs:
+    - Requirements must be testable and use SHALL/MUST wording.
+    - Each scenario must use WHEN/THEN format.
+  design:
+    - Prefer a modular monolith with API and worker modes before introducing distributed services.
+    - Explain security, observability, data model, and scheduler trade-offs when they affect implementation.
+  tasks:
+    - Keep tasks independently verifiable and ordered by dependency.

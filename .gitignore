@@ -1,0 +1,27 @@
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime state
+.local/
+server/var/
+*.log
+
+# Frontend dependencies and build output
+client/node_modules/
+client/dist/
+client/coverage/
+client/*.tsbuildinfo
+
+# Go build and test output
+server/bin/
+server/coverage.out
+server/*.test
+
+# Temporary files
+tmp/
+temp/
+*.tmp

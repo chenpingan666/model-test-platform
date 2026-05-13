@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: model_test_platform
+      MYSQL_USER: mtp
+      MYSQL_PASSWORD: mtp_password
+    ports:
+      - "3306:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+      args:
+        TARGET: api
+    env_file:
+      - ../.env.example
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_DSN: "mtp:mtp_password@tcp(mysql:3306)/model_test_platform?charset=utf8mb4&parseTime=True&loc=Local"
+      REDIS_ADDR: "redis:6379"
+      STORAGE_LOCAL_ROOT: "/data/storage"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - storage-data:/data/storage
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+      args:
+        TARGET: worker
+    env_file:
+      - ../.env.example
+    environment:
+      DATABASE_DSN: "mtp:mtp_password@tcp(mysql:3306)/model_test_platform?charset=utf8mb4&parseTime=True&loc=Local"
+      REDIS_ADDR: "redis:6379"
+      STORAGE_LOCAL_ROOT: "/data/storage"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - storage-data:/data/storage
+
+volumes:
+  mysql-data:
+  redis-data:
+  storage-data:
